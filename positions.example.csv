@@ -1,0 +1,3 @@
+symbol,type,strike,expiry,qty,entry_px
+AAPL,put,240,2027-01-15,2,6.10
+AAPL,stock,,,-20,251.30

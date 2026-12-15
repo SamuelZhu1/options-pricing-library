@@ -1,0 +1,18 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+        sanitize: [OFF, ON]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev
+      - run: pip install pybind11 pytest
+      - run: cmake -S . -B build -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DOPL_SANITIZE=${{ matrix.sanitize }} -DOPL_BUILD_PYTHON=${{ matrix.sanitize == 'OFF' && 'ON' || 'OFF' }}
+      - run: cmake --build build -j4
+      - run: ctest --test-dir build --output-on-failure
+      - if: matrix.sanitize == 'OFF'
+        run: PYTHONPATH=build python -m pytest -q tests/python
